@@ -10,6 +10,15 @@ A QMS Testnet demo for applications that must wait for transaction finality befo
 
 QMS Testnet 2 reports its hybrid finality through the standard [EVM finalized tag](https://docs.qms.finance/for-developers/evm-compatibility/). The CLI trusts its chosen QMS RPC to report a correct finalized head. It does not verify validator signatures or prove quantum resistance by itself.
 
+## Live evidence
+
+- [Contract](https://testnet.qmsscan.io/address/0x4b085d888e3ef64a8e9b2dcfd0032d6ebb69c30f) · [deployment](https://testnet.qmsscan.io/tx/0x6bab347654c596579d0cae64ed9be9fbc239bbdfa8a2b1e92a6f0aa4a39bd090)
+- [Order transaction](https://testnet.qmsscan.io/tx/0xd2a6b4a041f93719f8dbad286308c6c6e88b649ad3082b287c30a627978bda81) · [machine-readable fixture](evidence/qms-testnet.json)
+
+The demo observed the order before inclusion, while awaiting finality, and after finalization at block 124532. The on-chain runtime matched the local build, and a read-only duplicate order call reverted.
+
+After installing dependencies, run `npm run verify` to check the published order. This neither requires a wallet nor sends a transaction.
+
 ## Run locally
 
 Requires Node.js 22+ and npm.

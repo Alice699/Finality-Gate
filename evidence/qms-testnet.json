@@ -1,0 +1,20 @@
+{
+  "contract": "0x4b085d888e3ef64a8e9b2dcfd0032d6ebb69c30f",
+  "merchant": "0x190940dB7Ea736fcd82a39eE39c60622Fd4C858E",
+  "orderId": "0x29d958f7afae3f166b38e6dedec84caf26c692784eac56cbf26d7ff4b76b3652",
+  "amount": "1699",
+  "txHash": "0xd2a6b4a041f93719f8dbad286308c6c6e88b649ad3082b287c30a627978bda81",
+  "chainId": 19480,
+  "deployTxHash": "0x6bab347654c596579d0cae64ed9be9fbc239bbdfa8a2b1e92a6f0aa4a39bd090",
+  "observed": [
+    "not-included",
+    "awaiting-finality",
+    "FINAL"
+  ],
+  "blockNumber": "124532",
+  "blockHash": "0x3d887d1c63fa0ff9afba764f333dc6be9fdb14c49acc3b1c0161c6bacf6fe516",
+  "finalizedBlock": "124532",
+  "duplicateOrder": "rejected by eth_call",
+  "expectedResult": "FINAL",
+  "runtimeBytecodeHash": "0xbd4767a042bb0b5491ebc0540dcd98e6dc3e011a4a22ca897599703795ef1b97"
+}
