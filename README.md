@@ -2,6 +2,27 @@
 
 A QMS Testnet demo for applications that must wait for transaction finality before fulfilling an order. It contains a small Solidity registry and a wallet-free verification CLI. No frontend or custodial funds.
 
+## 60-second demo
+
+**A transaction can succeed before it is safe to fulfill the order.** Try both halves of the demo from the repository root. No wallet is required.
+
+```sh
+npm ci --ignore-scripts
+npm run verify
+node scripts/merchant-demo.mjs "$(mktemp -d)"
+```
+
+1. **Live QMS Testnet.** Open the [order transaction](https://testnet.qmsscan.io/tx/0xd2a6b4a041f93719f8dbad286308c6c6e88b649ad3082b287c30a627978bda81). The order was observed after inclusion but before finality, then finalized. `npm run verify` reads it today and returns `OBSERVED_FINAL` from one public RPC. That status alone cannot authorize fulfillment.
+2. **Local merchant replay, simulated RPCs.** The same order is used to test the decision without sending transactions or shipping anything:
+
+   | Witness behavior | Merchant decision |
+   | --- | --- |
+   | Behind or offline | `HOLD` |
+   | Both sources agree on the finalized order | `READY_TO_FULFILL` |
+   | Same order checked again | `ALREADY_RECORDED` |
+
+The live check uses one public RPC. The replay tests the two-source policy locally; it is not a live quorum result.
+
 ## The flow
 
 1. A merchant records a synthetic order ID and amount on-chain. The merchant address namespaces the order ID; the same merchant cannot record it twice.
@@ -16,8 +37,6 @@ QMS Testnet 2 reports its hybrid finality through the standard [EVM finalized ta
 - [Order transaction](https://testnet.qmsscan.io/tx/0xd2a6b4a041f93719f8dbad286308c6c6e88b649ad3082b287c30a627978bda81) · [machine-readable fixture](evidence/qms-testnet.json)
 
 The demo observed the order before inclusion, while awaiting finality, and after finalization at block 124532. The on-chain runtime matched the local build, and a read-only duplicate order call reverted.
-
-After installing dependencies, run `npm run verify` to check the published order. This read-only command uses the public RPC and reports `OBSERVED_FINAL` when that source confirms finality. It never authorizes fulfillment on its own.
 
 Three more zero-value orders went from included but pending to finalized on that same contract. [Sample receipts](evidence/qms-testnet-samples.json) record all three transactions. These live results were observed through one public RPC. Dual-source behavior and local duplicate handling were exercised in tests and the simulated merchant replay, not against two independent live operators.
 
@@ -48,13 +67,7 @@ npm run verify -- path/to/order.json --witness-rpc http://127.0.0.1:8545 --recor
 
 The example witness assumes a synced [QMS node you operate](https://docs.qms.finance/for-developers/run-a-node/). A second dRPC alias is not a second operator. Without a witness, or if either source is unavailable, behind or disagrees, the merchant decision is `HOLD` and the command writes no fulfillment marker. A confirmed first run can return `READY_TO_FULFILL`; repeating it returns `ALREADY_RECORDED`. Exit codes: 0 on successful observation or verification, 1 for invalid input or rejected order, 2 for a hold or an unavailable result.
 
-For a deterministic demo with **simulated RPCs**, replay an existing QMS order through the merchant decision:
-
-```sh
-node scripts/merchant-demo.mjs "$(mktemp -d)"
-```
-
-This replay shows a lagging witness, an offline witness, agreement and a replayed order. It sends nothing and does not simulate a real network outage. The local ledger is a single-filesystem idempotency marker, not a guarantee of exactly-once shipping or delivery to an external system.
+The [local merchant replay](#60-second-demo) exercises these decisions with simulated RPCs. The local ledger is a single-filesystem idempotency marker, not a guarantee of exactly-once shipping or delivery to an external system.
 
 ## Create a new testnet demo
 
