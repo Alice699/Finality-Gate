@@ -1,0 +1,10 @@
+node_modules/
+artifacts/
+.finality-gate/
+.env
+.env.*
+*.key
+*.pem
+*.keystore
+
+demo-run/
