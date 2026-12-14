@@ -19,6 +19,8 @@ The demo observed the order before inclusion, while awaiting finality, and after
 
 After installing dependencies, run `npm run verify` to check the published order. This read-only command uses the public RPC and reports `OBSERVED_FINAL` when that source confirms finality. It never authorizes fulfillment on its own.
 
+Three more zero-value orders went from included but pending to finalized on that same contract. [Sample receipts](evidence/qms-testnet-samples.json) record all three transactions. These live results were observed through one public RPC. Dual-source behavior and local duplicate handling were exercised in tests and the simulated merchant replay, not against two independent live operators.
+
 ## Run locally
 
 Requires Node.js 22+ and npm.
@@ -62,6 +64,8 @@ Use a dedicated EVM test key stored outside the repository. Do not use a wallet 
 npm run build
 QMS_TESTNET_CONFIRM=1 node scripts/demo.mjs --key-file /private/path/testnet.key --out-dir ./demo-run
 ```
+
+To repeat three synthetic orders against the published deployment instead, use `scripts/sample-orders.mjs` with the same arguments. Neither command accepts real funds.
 
 The output directory must not already exist. The runner checks chain ID 19480, broadcasts a contract deployment and one zero-value order transaction, and saves transaction hashes before broadcasting. It does not automatically retry uncertain submissions.
 
