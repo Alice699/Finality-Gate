@@ -6,9 +6,9 @@ A QMS Testnet demo for applications that must wait for transaction finality befo
 
 1. A merchant records a synthetic order ID and amount on-chain. The merchant address namespaces the order ID; the same merchant cannot record it twice.
 2. The CLI checks the transaction, contract, merchant and exact order event. An included order stays **PENDING** until the QMS RPC's finalized head covers its block.
-3. The CLI checks that the transaction still belongs to the canonical block at that height. Only then does it return **FINAL**. An optional local ledger can record that decision once per chain, contract, merchant and order.
+3. Each configured RPC must report the same canonical order block and a finalized head that covers it. The merchant path returns **FINAL** only when both agree. It then records one local eligibility decision per chain, contract, merchant and order.
 
-QMS Testnet 2 reports its hybrid finality through the standard [EVM finalized tag](https://docs.qms.finance/for-developers/evm-compatibility/). The CLI trusts its chosen QMS RPC to report a correct finalized head. It does not verify validator signatures or prove quantum resistance by itself.
+QMS Testnet 2 reports its hybrid finality through the standard [EVM finalized tag](https://docs.qms.finance/for-developers/evm-compatibility/). The merchant path requires two configured sources and pins both to the Testnet 2 genesis. Different hostnames alone do not prove independence; run a local QMS node or use an RPC with demonstrably separate operation for the witness. The CLI does not verify validator signatures or prove quantum resistance by itself.
 
 ## Live evidence
 
@@ -17,7 +17,7 @@ QMS Testnet 2 reports its hybrid finality through the standard [EVM finalized ta
 
 The demo observed the order before inclusion, while awaiting finality, and after finalization at block 124532. The on-chain runtime matched the local build, and a read-only duplicate order call reverted.
 
-After installing dependencies, run `npm run verify` to check the published order. This neither requires a wallet nor sends a transaction.
+After installing dependencies, run `npm run verify` to check the published order. This read-only command uses the public RPC and reports `OBSERVED_FINAL` when that source confirms finality. It never authorizes fulfillment on its own.
 
 ## Run locally
 
@@ -35,16 +35,24 @@ The default suite tests the CLI's decision logic, including missing finality, RP
 ANVIL_BIN="$(command -v anvil)" npm test
 ```
 
-## Verify a testnet order
+## Verify an order and simulate fulfillment
 
-Run the verifier with an order manifest containing `contract`, `merchant`, `orderId`, `amount` (a decimal string) and `txHash`. It does not sign or send transactions.
+An order manifest contains `contract`, `merchant`, `orderId`, `amount` (a decimal string) and `txHash`. The verifier does not send transactions.
 
 ```sh
 npm run verify -- path/to/order.json
-npm run verify -- path/to/order.json --record-dir .finality-gate
+npm run verify -- path/to/order.json --witness-rpc http://127.0.0.1:8545 --record-dir .finality-gate
 ```
 
-Exit codes: 0 for final, 1 for invalid or rejected, 2 for pending or unavailable data. On a repeat, the local ledger returns `recorded: false`. The ledger is a single-filesystem idempotency marker, not a guarantee of exactly-once delivery to an external fulfillment system.
+The example witness assumes a synced [QMS node you operate](https://docs.qms.finance/for-developers/run-a-node/). A second dRPC alias is not a second operator. Without a witness, or if either source is unavailable, behind or disagrees, the merchant decision is `HOLD` and the command writes no fulfillment marker. A confirmed first run can return `READY_TO_FULFILL`; repeating it returns `ALREADY_RECORDED`. Exit codes: 0 on successful observation or verification, 1 for invalid input or rejected order, 2 for a hold or an unavailable result.
+
+For a deterministic demo with **simulated RPCs**, replay an existing QMS order through the merchant decision:
+
+```sh
+node scripts/merchant-demo.mjs "$(mktemp -d)"
+```
+
+This replay shows a lagging witness, an offline witness, agreement and a replayed order. It sends nothing and does not simulate a real network outage. The local ledger is a single-filesystem idempotency marker, not a guarantee of exactly-once shipping or delivery to an external system.
 
 ## Create a new testnet demo
 
